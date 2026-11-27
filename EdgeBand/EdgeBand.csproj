@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <StartupObject>EdgeBand.Program</StartupObject>
+    <AssemblyName>EdgeBand</AssemblyName>
+    <RootNamespace>EdgeBand</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>EdgeBand</Product>
+    <Description>Réserve une bande verticale à gauche d'un écran (AppBar Windows).</Description>
+    <!-- Le DPI est géré par le manifeste (PerMonitorV2) : l'app tourne sur la boucle WPF, pas WinForms. -->
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+
+    <!-- Publication : un seul .exe autonome (aucun runtime .NET requis) -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- Pas de compression : exe plus gros (~145 Mo) mais ~2x moins de RAM (le bundle est mappé, pas décompressé). -->
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+    <DebugType>embedded</DebugType>
+    <SatelliteResourceLanguages>fr;en</SatelliteResourceLanguages>
+    <ApplicationIcon>..\assets\EdgeBand.ico</ApplicationIcon>
+    <Authors>EdgeBand</Authors>
+    <Copyright>EdgeBand</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\assets\EdgeBand.ico" LogicalName="EdgeBand.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+  </ItemGroup>
+
+</Project>
