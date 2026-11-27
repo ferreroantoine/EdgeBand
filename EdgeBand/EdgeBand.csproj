@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -12,9 +12,9 @@
     <StartupObject>EdgeBand.Program</StartupObject>
     <AssemblyName>EdgeBand</AssemblyName>
     <RootNamespace>EdgeBand</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>2.0.0</Version>
     <Product>EdgeBand</Product>
-    <Description>Réserve une bande verticale à gauche d'un écran (AppBar Windows).</Description>
+    <Description>Bandes réservées sur les bords d'un écran Windows (AppBar).</Description>
     <!-- Le DPI est géré par le manifeste (PerMonitorV2) : l'app tourne sur la boucle WPF, pas WinForms. -->
     <NoWarn>$(NoWarn);WFAC010</NoWarn>
 

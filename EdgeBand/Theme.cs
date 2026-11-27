@@ -50,24 +50,65 @@ internal static class Theme
         Set(r, "KnobOff", light ? Color.FromRgb(0x5C, 0x5C, 0x5C) : Color.FromRgb(0xCF, 0xCF, 0xCF));
         Set(r, "ThumbOuter", light ? Colors.White : Color.FromRgb(0x45, 0x45, 0x45));
         Set(r, "InputBg", light ? Color.FromArgb(0xB0, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x10, 0xFF, 0xFF, 0xFF));
+        // Fond de la fenêtre Paramètres : transparent sur Mica, sinon couleur pleine.
+        Set(r, "WinBg", translucent ? Colors.Transparent : light ? Color.FromRgb(0xF3, 0xF3, 0xF3) : Color.FromRgb(0x20, 0x20, 0x20));
+        Set(r, "PreviewScreen", light ? Color.FromRgb(0xDC, 0xE6, 0xF2) : Color.FromRgb(0x2B, 0x33, 0x3E));
+        Set(r, "PreviewTaskbar", light ? Color.FromRgb(0xA9, 0xB1, 0xBA) : Color.FromRgb(0x4A, 0x4F, 0x56));
+        Set(r, "PreviewBand", Color.FromArgb(0xF0, 0x0A, 0x0A, 0x0C));
     }
 
+    /// <summary>Mica (fenêtre Paramètres) : fond système, thème des applications.</summary>
+    public static bool ApplyMica(IntPtr hwnd, bool light) => ApplyWindowEffects(hwnd, light, backdrop: 2, round: false);
+
     /// <summary>Coins arrondis, mode sombre de la bordure et fond acrylique (Windows 11 22H2+).</summary>
-    public static bool ApplyWindowEffects(IntPtr hwnd, bool light)
+    /// <param name="backdrop">2 = Mica, 3 = acrylique (DWMSBT_*).</param>
+    public static bool ApplyWindowEffects(IntPtr hwnd, bool light, int backdrop = 3, bool round = true)
     {
         try
         {
             int dark = light ? 0 : 1;
             DwmSetWindowAttribute(hwnd, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, ref dark, sizeof(int));
-            int round = 2;                       // DWMWCP_ROUND
-            DwmSetWindowAttribute(hwnd, 33 /* DWMWA_WINDOW_CORNER_PREFERENCE */, ref round, sizeof(int));
+            if (round)
+            {
+                int corner = 2;                  // DWMWCP_ROUND
+                DwmSetWindowAttribute(hwnd, 33 /* DWMWA_WINDOW_CORNER_PREFERENCE */, ref corner, sizeof(int));
+            }
             if (!SupportsBackdrop) return false;
             var margins = new MARGINS { Left = -1, Right = -1, Top = -1, Bottom = -1 };
             DwmExtendFrameIntoClientArea(hwnd, ref margins);
-            int backdrop = 3;                    // DWMSBT_TRANSIENTWINDOW (acrylique)
             return DwmSetWindowAttribute(hwnd, 38 /* DWMWA_SYSTEMBACKDROP_TYPE */, ref backdrop, sizeof(int)) == 0;
         }
         catch { return false; }
+    }
+
+    /// <summary>Icône de l'application (ressource intégrée), à la taille la plus proche.</summary>
+    public static System.Windows.Media.ImageSource? AppIcon(int size)
+    {
+        try
+        {
+            using var s = typeof(Theme).Assembly.GetManifestResourceStream("EdgeBand.ico");
+            if (s == null) return null;
+            var dec = new System.Windows.Media.Imaging.IconBitmapDecoder(s,
+                System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat,
+                System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+            System.Windows.Media.Imaging.BitmapFrame best = dec.Frames[0];
+            foreach (var f in dec.Frames)
+                if (Math.Abs(f.PixelWidth - size) < Math.Abs(best.PixelWidth - size)) best = f;
+            return best;
+        }
+        catch { return null; }
+    }
+
+    public static string Version
+    {
+        get
+        {
+            var v = typeof(Theme).Assembly
+                .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+                is [System.Reflection.AssemblyInformationalVersionAttribute a, ..] ? a.InformationalVersion : "2.0.0";
+            int plus = v.IndexOf('+');
+            return plus > 0 ? v[..plus] : v;
+        }
     }
 
     private static Color Mix(Color a, Color b, double t) => Color.FromRgb(

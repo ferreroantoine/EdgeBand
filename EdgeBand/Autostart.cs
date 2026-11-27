@@ -3,13 +3,13 @@ using Microsoft.Win32;
 
 namespace EdgeBand;
 
-/// <summary>Démarrage avec Windows via HKCU\...\Run (aucun droit admin requis).</summary>
+/// <summary>Démarrage avec Windows via HKCU\...\Run (aucun droit admin requis), en arrière-plan.</summary>
 internal static class Autostart
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ValueName = "EdgeBand";
 
-    private static string Command => $"\"{Environment.ProcessPath}\"";
+    private static string Command => $"\"{Environment.ProcessPath}\" --background";
 
     public static bool IsEnabled
     {
@@ -27,7 +27,7 @@ internal static class Autostart
         else key.DeleteValue(ValueName, throwOnMissingValue: false);
     }
 
-    /// <summary>Si l'exe a été déplacé, met à jour le chemin enregistré.</summary>
+    /// <summary>Si l'exe a été déplacé (ou ancienne commande v1), met à jour l'entrée.</summary>
     public static void RefreshPathIfEnabled()
     {
         try

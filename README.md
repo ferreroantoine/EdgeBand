@@ -2,19 +2,38 @@
 
 # EdgeBand
 
-Réserve une bande verticale à **gauche** d'un écran (360 px par défaut) via le mécanisme
-AppBar de Windows, celui de la barre des tâches. Windows réduit la « zone de travail » de
-l'écran : fenêtres maximisées, Win+flèches, FancyZones et nouvelles fenêtres s'arrêtent au
-bord de la bande. La résolution reste 2560×1440 et il n'y a pas de faux écran.
+Réserve des **bandes sur les bords d'un écran** Windows : à gauche, en haut, à droite et/ou en
+bas, chacune avec son épaisseur en pixels. Windows considère ces zones comme occupées, comme
+pour la barre des tâches. Les fenêtres maximisées, Win+flèches, FancyZones et les nouvelles
+fenêtres s'arrêtent au bord des bandes. La résolution ne change pas et il n'y a pas de faux écran.
 
-La bande est noire (mode 1) ou affiche un petit tableau de bord CPU / GPU / RAM (mode 2).
+À l'origine, EdgeBand sert à condamner le bord gauche d'un écran 32" défectueux. Il convient à
+tout bord inutilisable : dalle abîmée, pixels morts, bordure courbe, zone masquée par un
+cadre, etc.
 
-**La souris ne peut pas entrer dans la bande** (option `BlockMouse`, activée par défaut) :
-- si un écran se trouve de l'autre côté de la bande, le curseur la **traverse** : il saute
-  directement d'un côté à l'autre, comme si les deux écrans se touchaient ;
-- s'il n'y a rien de l'autre côté, le curseur **bloque** au bord de la bande.
-- Depuis la barre des tâches, en dessous, on ne peut pas remonter dans la bande.
-- La barrière se coupe quand une app passe en plein écran (jeux, vidéos).
+<p align="center"><img src="assets/settings.png" width="560" alt="Fenêtre Paramètres d'EdgeBand"></p>
+
+## Fonctions
+
+- **Quatre bandes combinables** (gauche, haut, droite, bas), chacune avec son épaisseur en
+  pixels réels de l'écran, exacte quelle que soit la mise à l'échelle (PerMonitorV2). C'est
+  la largeur pour une bande verticale, la hauteur pour une bande horizontale.
+- **Recouvrir la barre des tâches** (option) : les bandes descendent par-dessus la barre des
+  tâches au lieu de s'arrêter au-dessus. Une bande placée du même côté que la barre la remplace
+  entièrement. La bande reste devant la barre, mais derrière le menu Démarrer et les panneaux
+  Windows.
+- **Souris bloquée** (option, activée par défaut) : le curseur ne peut pas entrer dans une
+  bande. S'il y a un écran de l'autre côté de la bande, il la **traverse** (il saute d'un côté
+  à l'autre, comme si les écrans se touchaient). Sinon il **bloque** au bord.
+- **Contenu de chaque bande** : noir uni, ou **tableau de bord** CPU / GPU / RAM / températures.
+  Il est détaillé dans une bande verticale, et tient sur une ligne compacte dans une bande
+  horizontale.
+- **Vraie application** : une fenêtre Paramètres avec aperçu de l'écran, un panneau rapide
+  façon Twinkle Tray dans la zone de notification, le démarrage avec Windows, un installeur et
+  une désinstallation propre.
+- **Robuste** : la zone de travail est restaurée même après un plantage ou une « Fin de tâche ».
+  Les bandes se replacent après un changement de résolution, de mise à l'échelle, d'écran, ou
+  un redémarrage d'Explorer.
 
 ## Installer
 
@@ -27,99 +46,102 @@ Télécharge la dernière version sur la page
   restaure la zone de travail.
 - **`EdgeBand-x.y.z-portable.zip`** : un seul `.exe` autonome, à lancer d'où tu veux.
 
-Aucun runtime .NET requis. L'exe n'est pas signé : au premier lancement, SmartScreen peut
-demander « Informations complémentaires » puis « Exécuter quand même ».
+Windows 10 1809+ / Windows 11, x64, aucun runtime .NET requis. L'exe n'est pas signé : au
+premier lancement, SmartScreen peut demander « Informations complémentaires » puis
+« Exécuter quand même ».
 
 ## Utiliser
 
-Une icône apparaît dans la zone de notification, un écran avec le bord gauche plein. Elle
-s'affiche en blanc ou en noir selon le thème de la barre des tâches.
+- **Menu Démarrer > EdgeBand** : ouvre la fenêtre **Paramètres**. Si EdgeBand tourne déjà, il
+  ouvre la même fenêtre. La fermer laisse EdgeBand tourner dans la zone de notification.
+- **Clic gauche sur l'icône** de la zone de notification : le **panneau rapide**, avec les
+  bords à activer, un curseur par bande, l'écran, le recouvrement de la barre des tâches et la
+  souris.
+- **Clic droit sur l'icône** : le menu (bords, options, écran, démarrage avec Windows, Quitter).
+- Au démarrage avec Windows, EdgeBand se lance discrètement (`--background`).
 
-**Clic gauche : panneau de réglages rapides**, dans l'esprit de Twinkle Tray. Les réglages
-s'appliquent en direct :
+<p align="center"><img src="assets/flyout.png" width="300" alt="Panneau rapide"></p>
 
-<p align="center"><img src="assets/flyout.png" width="300" alt="Panneau de réglages EdgeBand"></p>
-
-- interrupteur général (bande active ou en pause) ;
-- **largeur** au curseur. Dans la case, tape une valeur ou utilise les flèches ↑ / ↓
-  (±1 px, ou ±10 avec Maj) ;
-- **écran** : Automatique ou un écran précis ;
-- bloquer la souris, tableau de bord, démarrer avec Windows ;
-- accès au fichier de configuration et bouton Quitter.
-
-Relancer EdgeBand depuis le menu Démarrer alors qu'il tourne déjà ouvre aussi le panneau.
-
-**Clic droit** : le menu complet (largeurs prédéfinies, choix de l'écran, rechargement de la
-configuration…).
+Pour régler une épaisseur au pixel près, tape la valeur dans la case ou utilise les flèches
+↑ / ↓ (±1 px, ou ±10 avec Maj). Les changements s'appliquent en direct.
 
 ## Configuration
 
-Fichier : `%APPDATA%\EdgeBand\config.json`, créé au premier lancement. Pour un usage
-portable, place un `EdgeBand.json` à côté de l'exe : il sera prioritaire.
+Fichier : `%APPDATA%\EdgeBand\config.json`. Pour un usage portable, place un `EdgeBand.json` à
+côté de l'exe : il sera prioritaire. Une configuration v1 est migrée automatiquement.
 
 ```json
 {
-  "Enabled": true,       // false = bande en pause
-  "Width": 360,          // largeur en pixels PHYSIQUES (exacte quelle que soit la mise à l'échelle)
-  "Monitor": "auto",     // "auto" | 1, 2… (n de \\.\DISPLAYn) | "\\\\.\\DISPLAY1" | nom du moniteur, ex. "H32S17"
-  "ShowDashboard": false,
-  "BlockMouse": true,    // souris interdite dans la bande (traverse vers l'écran voisin, sinon bloque)
-  "RefreshMs": 1000
+  "Enabled": true,            // interrupteur général
+  "Monitor": "auto",          // "auto" | 1, 2… (n de \\.\DISPLAYn) | "\\\\.\\DISPLAY1" | nom, ex. "H32S17"
+  "Bands": {
+    "Left":   { "Enabled": true,  "Size": 360, "Dashboard": false },
+    "Top":    { "Enabled": false, "Size": 48,  "Dashboard": false },
+    "Right":  { "Enabled": false, "Size": 360, "Dashboard": false },
+    "Bottom": { "Enabled": false, "Size": 48,  "Dashboard": false }
+  },
+  "CoverTaskbar": false,      // les bandes passent par-dessus la barre des tâches
+  "BlockMouse": true,         // souris interdite dans les bandes
+  "RefreshMs": 1000           // rafraîchissement du tableau de bord
 }
 ```
 
 `"auto"` choisit l'écran 2560×1440. S'il y en a plusieurs, il prend le plus grand
-physiquement (taille EDID). Sur ce PC, c'est le **H32S17 (DISPLAY1)**.
+physiquement (taille EDID).
 
-Options de ligne de commande (elles sont enregistrées dans la config) :
+Ligne de commande :
 
 ```
-EdgeBand.exe --width 360 --monitor H32S17 --dashboard | --black
+EdgeBand.exe --left 360 --top 48     # active ces bandes (0 = désactive), aussi --right / --bottom
+EdgeBand.exe --monitor H32S17 --cover-taskbar on
+EdgeBand.exe --background            # démarre sans ouvrir la fenêtre Paramètres
+EdgeBand.exe --flyout                # ouvre le panneau rapide de l'instance en cours
+EdgeBand.exe --list-screens          # écrans détectés, barre des tâches, choix de "auto"
+EdgeBand.exe --quit                  # ferme proprement l'instance en cours
+EdgeBand.exe --reset                 # retire des bandes restées bloquées (cas extrême)
 EdgeBand.exe --config D:\autre.json
-EdgeBand.exe --list-screens   # liste des écrans détectés et celui choisi par "auto"
-EdgeBand.exe --settings       # ouvre le panneau de l'instance en cours
-EdgeBand.exe --quit           # ferme proprement l'instance en cours
-EdgeBand.exe --reset          # retire une bande restée bloquée (cas extrême)
 ```
 
-## Robustesse
+## Comment ça marche
 
-- **Fermeture propre** (menu, `--quit`, fermeture de session) : `ABM_REMOVE`, la zone de
-  travail est restaurée.
-- **Plantage ou « Fin de tâche »** : un petit processus chien de garde (`EdgeBand.exe --watchdog`,
-  environ 9 Mo) attend la fin de l'app puis retire la bande. Testé : la zone de travail
-  revient en moins d'une seconde.
-- Si le chien de garde a lui aussi été tué, le lancement suivant retire la bande orpheline.
-  `--reset` fait la même chose à la main.
-- Redémarrage d'Explorer (`TaskbarCreated`), changement de résolution, de mise à l'échelle,
-  branchement ou débranchement d'écran : la bande se repositionne. Si l'écran cible
-  disparaît, la bande se retire, puis revient avec l'écran.
-- La bande est absente d'Alt+Tab, ne prend jamais le focus et ne se laisse pas déplacer.
-  Quand une app passe en plein écran, elle cesse d'être « toujours visible ».
+Chaque bande est une fenêtre enregistrée comme **AppBar** (`SHAppBarMessage`), le mécanisme de
+la barre des tâches. `ABM_QUERYPOS` / `ABM_SETPOS` réservent l'épaisseur sur le bord voulu et
+Windows réduit la zone de travail. La réservation et la position de la fenêtre sont gérées
+séparément. C'est ce qui permet de recouvrir la barre des tâches tout en ne réservant que le
+supplément.
 
-## Tableau de bord (mode 2)
+- **Disposition** : les bandes haut et bas prennent toute la largeur, les bandes gauche et
+  droite se placent entre les deux.
+- **Plantage ou « Fin de tâche »** : un petit processus chien de garde (`--watchdog`, environ
+  9 Mo) retire les bandes dès que l'app s'arrête. Le lancement suivant nettoie aussi
+  d'éventuelles bandes orphelines.
+- **Souris** : un hook souris bas niveau, sur un thread dédié, redirige le curseur.
+- **Plein écran** : quand une app passe en plein écran (jeux, vidéos), les bandes cessent
+  d'être au premier plan et la souris est libérée.
 
-Il utilise LibreHardwareMonitorLib 0.9.6 et ne charge les capteurs que lorsqu'il est affiché.
-Une fois l'app repassée en noir, ils sont libérés.
+## Tableau de bord
 
-- **Sans droits admin** : charge CPU, fréquence CPU (compteurs Windows), tout le GPU RX 9070 XT
-  (charge, températures cœur et point chaud, VRAM, fréquence, puissance, ventilateur) et la RAM.
-- **Température et puissance CPU** : le Ryzen ne les expose que via un pilote noyau, accessible
-  en admin uniquement. Sans admin, la ligne affiche « n/d (admin) ». Pour les avoir, lance
-  EdgeBand en administrateur, par exemple via le Planificateur de tâches, déclencheur
-  « À l'ouverture de session », option « Exécuter avec les autorisations maximales ».
+Il utilise LibreHardwareMonitorLib. Les capteurs ne sont ouverts que si au moins une bande
+affiche le tableau de bord.
+
+- **Sans droits admin** : charge et fréquence CPU, tout le GPU (charge, températures cœur et
+  point chaud, VRAM, fréquence, puissance, ventilateur) et la RAM.
+- **Température et puissance CPU** : elles passent par un pilote noyau, accessible en admin
+  uniquement. Sans admin, la ligne affiche « n/d (admin) ».
 
 ## Limites connues
 
-- La barre des tâches Windows 11 reste sur toute la largeur en bas. La bande s'arrête
-  au-dessus d'elle.
-- Les jeux et vidéos en plein écran ignorent la zone réservée et couvrent toute la dalle.
-- Une fenêtre non maximisée peut toujours être glissée à la main par-dessus la bande.
-  Seuls le maximisé et l'aimantation respectent la zone réservée.
-- Barrière souris : quand une fenêtre lancée en administrateur (Gestionnaire des tâches…) a
-  le focus, Windows ne transmet pas la souris à une app non admin. La barrière est alors
-  inopérante jusqu'à ce que le focus revienne ailleurs.
-- RAM : environ 100 Mo pour l'app (WPF autonome), plus environ 9 Mo pour le chien de garde.
+- **Windows 11 ne permet pas de rétrécir la barre des tâches** : elle prend toujours toute la
+  largeur de l'écran. EdgeBand peut la **recouvrir**, pas la redimensionner. Si les icônes de
+  ta barre sont alignées à gauche, une bande gauche qui recouvre la barre cache le bouton
+  Démarrer. Dans ce cas, garde-les centrées ou laisse le recouvrement désactivé.
+- Les jeux et vidéos en plein écran ignorent les zones réservées.
+- Une fenêtre non maximisée peut être glissée à la main par-dessus une bande. Seuls le
+  maximisé et l'aimantation respectent les zones.
+- Quand une fenêtre lancée en administrateur a le focus (Gestionnaire des tâches, PowerToys…),
+  Windows ne transmet pas la souris à une app non admin. La barrière est alors inopérante
+  jusqu'à ce que le focus revienne ailleurs.
+- RAM : environ 100 Mo (WPF autonome), plus environ 9 Mo pour le chien de garde.
 
 ## Compiler
 
@@ -127,42 +149,39 @@ Il faut le SDK .NET 8, plus [Inno Setup 6](https://jrsoftware.org/isinfo.php) po
 
 ```powershell
 dotnet publish EdgeBand -c Release -o publish
-& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" /DAppVersion=1.0.0 installer\EdgeBand.iss
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" /DAppVersion=2.0.0 installer\EdgeBand.iss
 ```
 
 Résultats :
 - `publish\EdgeBand.exe` : single-file, self-contained, win-x64, environ 145 Mo. Il n'est pas
-  compressé exprès : compressé, il pèse 65 Mo mais consomme deux fois plus de RAM.
-- `dist\EdgeBand-Setup-1.0.0.exe` : environ 46 Mo, compressé en LZMA2.
+  compressé exprès, pour consommer deux fois moins de RAM.
+- `dist\EdgeBand-Setup-2.0.0.exe` : environ 46 Mo.
 
 **Releases automatiques** : GitHub Actions ([`.github/workflows/build.yml`](.github/workflows/build.yml))
-compile l'exe et l'installeur à chaque push. Pousser un tag `vX.Y.Z` publie une release
-avec l'installeur et le zip portable :
+compile l'exe et l'installeur à chaque push. Pousser un tag `vX.Y.Z` publie la release :
 
 ```powershell
-git tag v1.0.1; git push origin v1.0.1
+git tag v2.0.1; git push origin v2.0.1
 ```
 
-L'icône est générée par [`tools/make-icon.ps1`](tools/make-icon.ps1).
-
-> Attention : n'exécute pas l'exe de `bin\…` si le projet est dans un dossier très profond.
-> Au-delà de 260 caractères de chemin, WPF ne charge pas sa DLL native. L'exe publié n'a pas
-> ce problème.
+> N'exécute pas l'exe de `bin\…` si le projet est dans un dossier très profond. Au-delà de
+> 260 caractères de chemin, WPF ne charge pas sa DLL native. L'exe publié n'a pas ce problème.
 
 ## Structure
 
 | Fichier | Rôle |
 |---|---|
-| `BandWindow.cs` | fenêtre WPF + AppBar (`ABM_NEW / QUERYPOS / SETPOS / REMOVE`, notifications, DPI) |
-| `Monitors.cs` | énumération des écrans en pixels physiques, noms EDID, résolution de `Monitor` |
-| `MouseBarrier.cs` | hook souris bas niveau : blocage ou traversée de la bande |
-| `Cleanup.cs` | chien de garde et nettoyage d'une bande orpheline |
-| `TrayIcon.cs` | icône de notification (glyphe adaptatif) et menu clic droit |
-| `FlyoutWindow.xaml(.cs)`, `Theme.cs` | panneau de réglages rapides (Windows 11, acrylique, clair / sombre) |
+| `BandManager.cs` | chef d'orchestre : placement, écrans, recouvrement, barrière souris |
+| `Layout.cs` | détection de la barre des tâches et calcul des rectangles des bandes |
+| `BandWindow.cs` | une bande : fenêtre WPF + AppBar (réservation et position séparées) |
+| `MouseBarrier.cs` | hook souris bas niveau : blocage ou traversée, pour les 4 bords |
+| `Monitors.cs` | écrans en pixels physiques, noms EDID, résolution de `Monitor` |
+| `Cleanup.cs` | chien de garde et nettoyage des bandes orphelines |
+| `SettingsWindow.xaml`, `FlyoutWindow.xaml`, `UiParts.cs`, `Styles.xaml`, `Theme.cs` | interface Windows 11 (Mica, acrylique, clair / sombre) |
+| `TrayIcon.cs` | icône de notification (glyphe adaptatif) et menu |
+| `Dashboard.cs`, `SensorHub.cs`, `Sensors.cs` | tableau de bord vertical / horizontal et capteurs partagés |
+| `Config.cs`, `Autostart.cs`, `Program.cs`, `App.cs` | configuration, démarrage auto, ligne de commande |
 | `installer/EdgeBand.iss` | installeur Inno Setup (par utilisateur, sans admin) |
-| `Dashboard.cs`, `Sensors.cs` | tableau de bord et lecture des capteurs |
-| `Config.cs`, `Autostart.cs`, `Program.cs`, `App.cs` | config JSON, démarrage auto, arguments |
-| `app.manifest` | PerMonitorV2, `asInvoker` (pas d'admin) |
 
 Composant tiers : [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)
 (MPL-2.0), pour le tableau de bord.

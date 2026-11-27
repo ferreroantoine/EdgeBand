@@ -3,7 +3,7 @@
 ; Attend l'exe publié dans ..\publish\EdgeBand.exe
 
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "2.0.0"
 #endif
 #ifndef SourceExe
   #define SourceExe "..\publish\EdgeBand.exe"
@@ -63,7 +63,7 @@ Name: "{autodesktop}\EdgeBand"; Filename: "{app}\EdgeBand.exe"; Tasks: desktopic
 [Registry]
 ; Même valeur que l'option « Démarrer avec Windows » de l'app
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "EdgeBand"; \
-  ValueData: """{app}\EdgeBand.exe"""; Tasks: autostart; Flags: uninsdeletevalue
+  ValueData: """{app}\EdgeBand.exe"" --background"; Tasks: autostart; Flags: uninsdeletevalue
 
 [Run]
 Filename: "{app}\EdgeBand.exe"; Description: "{cm:LaunchNow}"; Flags: nowait postinstall skipifsilent

@@ -7,11 +7,21 @@
 
 Windows 10 1809+ / Windows 11, x64. Aucun runtime .NET requis.
 
+## Fonctions
+
+- Bandes réservées sur **les quatre bords** (gauche, haut, droite, bas), combinables, avec
+  l'épaisseur de chacune en pixels réels.
+- Option **Recouvrir la barre des tâches** : les bandes passent par-dessus la barre des tâches,
+  et une bande du même côté la remplace entièrement.
+- **Souris bloquée** dans les bandes : elle traverse vers l'écran voisin, sinon elle bloque.
+- **Tableau de bord** CPU / GPU / RAM, au choix dans chaque bande (vertical ou horizontal).
+- Fenêtre **Paramètres** avec aperçu de l'écran, et **panneau rapide** dans la zone de notification.
+
 ## Utilisation
 
-- **Clic gauche** sur l'icône de la zone de notification : panneau de réglages (largeur, écran, souris, tableau de bord).
-- **Clic droit** : menu complet.
-- Relancer EdgeBand depuis le menu Démarrer ouvre aussi le panneau.
+- **Menu Démarrer > EdgeBand** : fenêtre Paramètres.
+- **Clic gauche** sur l'icône de la zone de notification : panneau rapide. **Clic droit** : menu.
+- Une configuration v1 est migrée automatiquement.
 
 > Windows SmartScreen peut avertir au premier lancement : l'exécutable n'est pas signé.
 > Choisis « Informations complémentaires » puis « Exécuter quand même ».

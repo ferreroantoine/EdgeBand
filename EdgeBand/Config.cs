@@ -5,30 +5,87 @@ using System.Text.Json.Serialization;
 
 namespace EdgeBand;
 
+public enum Edge { Left, Top, Right, Bottom }
+
+public static class EdgeExt
+{
+    public static bool IsVertical(this Edge e) => e is Edge.Left or Edge.Right;
+
+    public static string Label(this Edge e) => e switch
+    {
+        Edge.Left => "Gauche",
+        Edge.Top => "Haut",
+        Edge.Right => "Droite",
+        _ => "Bas",
+    };
+
+    /// <summary>Code ABE_* de SHAppBarMessage.</summary>
+    public static uint AppBarCode(this Edge e) => e switch
+    {
+        Edge.Left => 0,
+        Edge.Top => 1,
+        Edge.Right => 2,
+        _ => 3,
+    };
+
+    public static readonly Edge[] All = { Edge.Left, Edge.Top, Edge.Right, Edge.Bottom };
+}
+
+public sealed class BandConfig
+{
+    public bool Enabled { get; set; }
+
+    /// <summary>Épaisseur en pixels physiques : largeur (gauche / droite) ou hauteur (haut / bas).</summary>
+    public int Size { get; set; }
+
+    /// <summary>Affiche le tableau de bord CPU / GPU / RAM dans cette bande.</summary>
+    public bool Dashboard { get; set; }
+}
+
+public sealed class BandsConfig
+{
+    public BandConfig Left { get; set; } = new() { Enabled = true, Size = 360 };
+    public BandConfig Top { get; set; } = new() { Size = 48 };
+    public BandConfig Right { get; set; } = new() { Size = 360 };
+    public BandConfig Bottom { get; set; } = new() { Size = 48 };
+
+    public BandConfig this[Edge e] => e switch
+    {
+        Edge.Left => Left,
+        Edge.Top => Top,
+        Edge.Right => Right,
+        _ => Bottom,
+    };
+}
+
 public sealed class Config
 {
-    /// <summary>false = bande en pause (zone de travail normale) sans quitter l'app.</summary>
+    /// <summary>Interrupteur général : false = toutes les bandes en pause (zone de travail normale).</summary>
     public bool Enabled { get; set; } = true;
-
-    /// <summary>Largeur de la bande en pixels physiques.</summary>
-    public int Width { get; set; } = 360;
 
     /// <summary>"auto" (écran 2560x1440), numéro d'écran (1, 2…), "\\.\DISPLAYn" ou nom du moniteur.</summary>
     public string Monitor { get; set; } = "auto";
 
-    /// <summary>false = bande noire unie (mode 1) ; true = tableau de bord (mode 2).</summary>
-    public bool ShowDashboard { get; set; } = false;
+    /// <summary>Une bande par bord de l'écran, combinables.</summary>
+    public BandsConfig Bands { get; set; } = new();
 
     /// <summary>
-    /// true = la souris ne peut pas entrer dans la bande : elle la traverse s'il y a un écran
-    /// de l'autre côté, sinon elle bloque au bord.
+    /// true = les bandes passent par-dessus la barre des tâches Windows au lieu de s'arrêter au-dessus.
+    /// Une bande du même côté que la barre des tâches la recouvre entièrement.
     /// </summary>
+    public bool CoverTaskbar { get; set; } = false;
+
+    /// <summary>La souris ne peut pas entrer dans les bandes (traverse vers l'écran voisin, sinon bloque).</summary>
     public bool BlockMouse { get; set; } = true;
 
     /// <summary>Intervalle de rafraîchissement du tableau de bord (ms).</summary>
     public int RefreshMs { get; set; } = 1000;
 
-    public const int MinWidth = 8;
+    // --- Anciennes clés (v1) : lues pour migrer, jamais réécrites ---
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? Width { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? ShowDashboard { get; set; }
+
+    public const int MinSize = 4;
 
     [JsonIgnore] public string FilePath { get; private set; } = "";
 
@@ -62,8 +119,8 @@ public sealed class Config
         catch (Exception ex) { Log.Write($"Config illisible ({path}) : {ex.Message} — valeurs par défaut utilisées."); }
 
         cfg.FilePath = path;
-        cfg.Normalize();
-        if (!File.Exists(path)) cfg.Save();
+        bool migrated = cfg.Normalize();
+        if (!File.Exists(path) || migrated) cfg.Save();
         return cfg;
     }
 
@@ -78,12 +135,33 @@ public sealed class Config
         return Path.Combine(AppDataDir, "config.json");
     }
 
-    public void Normalize()
+    /// <summary>Corrige les valeurs hors limites ; renvoie true si une ancienne config a été migrée.</summary>
+    public bool Normalize()
     {
-        if (Width < MinWidth) Width = MinWidth;
-        if (Width > 4000) Width = 4000;
+        bool migrated = false;
+        Bands ??= new BandsConfig();
+        if (Width is int w) { Bands.Left.Size = w; Bands.Left.Enabled = true; Width = null; migrated = true; }
+        if (ShowDashboard is bool d) { Bands.Left.Dashboard = d; ShowDashboard = null; migrated = true; }
+
+        foreach (var e in EdgeExt.All)
+        {
+            var b = Bands[e];
+            b.Size = Math.Clamp(b.Size <= 0 ? (e.IsVertical() ? 360 : 48) : b.Size, MinSize, 4000);
+        }
         if (RefreshMs < 250) RefreshMs = 250;
         if (string.IsNullOrWhiteSpace(Monitor)) Monitor = "auto";
+        return migrated;
+    }
+
+    /// <summary>Recopie les réglages d'une config rechargée depuis le disque.</summary>
+    public void CopyFrom(Config other)
+    {
+        Enabled = other.Enabled;
+        Monitor = other.Monitor;
+        Bands = other.Bands;
+        CoverTaskbar = other.CoverTaskbar;
+        BlockMouse = other.BlockMouse;
+        RefreshMs = other.RefreshMs;
     }
 
     public void Save()
