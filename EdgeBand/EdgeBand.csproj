@@ -2,7 +2,9 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <!-- SDK Windows 10 : API WinRT des contrôles média (widget « Lecture en cours »). Minimum : Windows 10 1809. -->
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
@@ -12,7 +14,7 @@
     <StartupObject>EdgeBand.Program</StartupObject>
     <AssemblyName>EdgeBand</AssemblyName>
     <RootNamespace>EdgeBand</RootNamespace>
-    <Version>2.0.0</Version>
+    <Version>2.1.0</Version>
     <Product>EdgeBand</Product>
     <Description>Bandes réservées sur les bords d'un écran Windows (AppBar).</Description>
     <!-- Le DPI est géré par le manifeste (PerMonitorV2) : l'app tourne sur la boucle WPF, pas WinForms. -->
@@ -23,7 +25,7 @@
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <!-- Pas de compression : exe plus gros (~145 Mo) mais ~2x moins de RAM (le bundle est mappé, pas décompressé). -->
+    <!-- Pas de compression : exe plus gros (~170 Mo) mais ~2x moins de RAM (le bundle est mappé, pas décompressé). -->
     <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
     <DebugType>embedded</DebugType>
     <SatelliteResourceLanguages>fr;en</SatelliteResourceLanguages>

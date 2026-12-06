@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -18,7 +19,7 @@ namespace EdgeBand;
 public sealed class BandWindow : Window
 {
     private readonly BandManager _mgr;
-    private readonly Dashboard _dashboard;
+    private readonly WidgetHost _widgets;
     private readonly uint _callbackMsg;
 
     private IntPtr _hwnd;
@@ -53,8 +54,8 @@ public sealed class BandWindow : Window
         SnapsToDevicePixels = true;
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
 
-        _dashboard = new Dashboard(edge.IsVertical()) { Visibility = Visibility.Collapsed };
-        Content = _dashboard;
+        _widgets = new WidgetHost(edge.IsVertical(), () => mgr.WidgetContext(edge.IsVertical())) { Visibility = Visibility.Collapsed };
+        Content = _widgets;
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -142,12 +143,15 @@ public sealed class BandWindow : Window
             rect.Left, rect.Top, rect.Width, rect.Height, SWP_NOACTIVATE);
     }
 
-    public void SetDashboard(bool visible)
+    /// <summary>Affiche ces widgets (aucun = noir uni). Les mesures ne tournent que si au moins un widget est affiché.</summary>
+    public void SetWidgets(IReadOnlyList<string> ids, string settingsKey)
     {
-        bool shown = _dashboard.Visibility == Visibility.Visible;
+        _widgets.SetWidgets(ids, settingsKey);
+        bool visible = ids.Count > 0;
+        bool shown = _widgets.Visibility == Visibility.Visible;
         if (shown == visible) return;
-        _dashboard.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
-        if (visible) _dashboard.Start(); else _dashboard.Stop();
+        _widgets.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        if (visible) _widgets.Start(); else _widgets.Stop();
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -201,10 +205,28 @@ public sealed class BandWindow : Window
         if (changed) Marshal.StructureToPtr(wp, lParam, false);
     }
 
+    /// <summary>
+    /// « Afficher le bureau » (Win+D) ou certains verrouillages réduisent aussi les bandes :
+    /// une bande doit rester en place, on la restaure aussitôt.
+    /// </summary>
+    protected override void OnStateChanged(EventArgs e)
+    {
+        base.OnStateChanged(e);
+        if (_closing || WindowState == WindowState.Normal) return;
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (_closing || WindowState == WindowState.Normal) return;
+            WindowState = WindowState.Normal;
+            if (_hasRect)
+                SetWindowPos(_hwnd, _topmost ? HWND_TOPMOST : HWND_NOTOPMOST,
+                    _rect.Left, _rect.Top, _rect.Width, _rect.Height, SWP_NOACTIVATE);
+        });
+    }
+
     public void Shutdown()
     {
         _closing = true;
-        _dashboard.Stop();
+        _widgets.Stop();
         Unregister();
         Close();
     }

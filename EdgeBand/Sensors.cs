@@ -24,7 +24,7 @@ public sealed class Snapshot
 /// Lecture des capteurs. Charge CPU et RAM via Win32 (toujours disponibles, sans admin) ;
 /// températures / GPU / fréquences via LibreHardwareMonitorLib.
 /// </summary>
-public sealed class Sensors : IDisposable
+public sealed class Sensors : IDataSource<Snapshot>
 {
     private Computer? _computer;
     private bool _lhmFailed;

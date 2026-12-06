@@ -10,7 +10,7 @@ using System.Windows.Threading;
 
 namespace EdgeBand;
 
-/// <summary>Réglage d'une bande (bord) : activation, épaisseur au curseur ou au pixel près, tableau de bord.</summary>
+/// <summary>Réglage d'une bande (bord) : activation, épaisseur au curseur ou au pixel près, widgets.</summary>
 internal sealed class EdgeEditor
 {
     public Border Element { get; }
@@ -19,7 +19,7 @@ internal sealed class EdgeEditor
     private readonly BandManager _m;
     private readonly bool _compact;
     private readonly CheckBox? _switch;
-    private readonly CheckBox? _dash;
+    private readonly WidgetListEditor? _widgets;
     private readonly Slider _slider;
     private readonly TextBox _box;
     private readonly FrameworkElement _body;
@@ -103,20 +103,13 @@ internal sealed class EdgeEditor
             sizeRow.Children.Add(boxHost);
             body.Children.Add(sizeRow);
 
-            var dashRow = new Grid { Margin = new Thickness(0, 6, 0, 0) };
-            dashRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            dashRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            dashRow.Children.Add(new TextBlock { Text = "Afficher le tableau de bord CPU / GPU / RAM", FontSize = 13, VerticalAlignment = VerticalAlignment.Center });
-            _dash = new CheckBox { Style = (Style)res.FindResource("Switch") };
-            Grid.SetColumn(_dash, 1);
-            dashRow.Children.Add(_dash);
-            body.Children.Add(dashRow);
+            _widgets = new WidgetListEditor(res, m, edge);
+            body.Children.Add(_widgets.Element);
 
             stack.Children.Add(body);
             _body = body;
 
             _switch.Click += (_, _) => _m.SetEdgeEnabled(Edge, _switch.IsChecked == true);
-            _dash.Click += (_, _) => _m.SetDashboard(Edge, _dash.IsChecked == true);
         }
 
         _slider.ValueChanged += (_, e) =>
@@ -169,12 +162,19 @@ internal sealed class EdgeEditor
             _switch.IsChecked = bc.Enabled;
             _body.Visibility = bc.Enabled ? Visibility.Visible : Visibility.Collapsed;
             _sub.Text = bc.Enabled
-                ? $"{(Edge.IsVertical() ? "Verticale" : "Horizontale")} · {bc.Size} px{(bc.Dashboard ? " · tableau de bord" : "")}"
+                ? $"{(Edge.IsVertical() ? "Verticale" : "Horizontale")} · {bc.Size} px · {WidgetSummary(bc.Widgets)}"
                 : "Désactivée";
         }
-        if (_dash != null) _dash.IsChecked = bc.Dashboard;
+        _widgets?.Refresh();
         _loading = false;
     }
+
+    private static string WidgetSummary(System.Collections.Generic.List<string> ids) => ids.Count switch
+    {
+        0 => "noir uni",
+        1 => WidgetCatalog.Find(ids[0])?.Name.ToLowerInvariant() ?? "1 widget",
+        _ => $"{ids.Count} widgets",
+    };
 
     private void Commit()
     {
