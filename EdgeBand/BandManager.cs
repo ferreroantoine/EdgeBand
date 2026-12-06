@@ -113,7 +113,7 @@ public sealed class BandManager : IDisposable
             }
             band.Reserve(mon!, plan.Reserve);
             band.Place(plan.Window, topmost: !_fullscreen);
-            band.SetDashboard(plan.Dashboard);
+            band.SetWidgets(plan.Widgets, WidgetSettingsKey());
         }
 
         CurrentPlans = plans;
@@ -208,7 +208,42 @@ public sealed class BandManager : IDisposable
         _cfg.Bands[e].Size = size;
         Commit();
     }
-    public void SetDashboard(Edge e, bool on) { _cfg.Bands[e].Dashboard = on; Commit(); }
+    public void SetWidgets(Edge e, IEnumerable<string> ids)
+    {
+        _cfg.Bands[e].Widgets = ids.Where(WidgetCatalog.Exists).Distinct().ToList();
+        Commit();
+    }
+
+    public void SetClockSeconds(bool on) { _cfg.WidgetSettings.ClockSeconds = on; Commit(); }
+
+    /// <summary>Nouvelle ville météo : ses coordonnées seront recherchées au prochain affichage.</summary>
+    public void SetWeatherCity(string city)
+    {
+        var ws = _cfg.WidgetSettings;
+        city = (city ?? "").Trim();
+        if (city == ws.WeatherCity && ws.WeatherLatitude != null) return;
+        ws.WeatherCity = city;
+        ws.WeatherLatitude = ws.WeatherLongitude = null;
+        ws.WeatherPlace = null;
+        Commit();
+    }
+
+    // ---------- Widgets ----------
+
+    /// <summary>Change quand un réglage des widgets change : les widgets affichés sont alors recréés.</summary>
+    private string WidgetSettingsKey()
+    {
+        var ws = _cfg.WidgetSettings;
+        return $"{ws.ClockSeconds}|{ws.WeatherCity}";
+    }
+
+    public WidgetContext WidgetContext(bool vertical) => new()
+    {
+        Vertical = vertical,
+        Settings = _cfg.WidgetSettings,
+        // Peut venir d'un thread de lecture (météo) : enregistrement sur le thread UI.
+        SaveSettings = () => _dispatcher.BeginInvoke(() => { _cfg.Save(); Changed?.Invoke(); }),
+    };
     public void SetCoverTaskbar(bool on) { _cfg.CoverTaskbar = on; Commit(); }
     public void SetBlockMouse(bool on) { _cfg.BlockMouse = on; _cfg.Save(); UpdateBarrier(); Changed?.Invoke(); }
 

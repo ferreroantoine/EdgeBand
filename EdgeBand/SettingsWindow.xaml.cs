@@ -41,6 +41,9 @@ public partial class SettingsWindow : Window
         EnabledSwitch.Click += (_, _) => _m.SetEnabled(EnabledSwitch.IsChecked == true);
         CoverSwitch.Click += (_, _) => _m.SetCoverTaskbar(CoverSwitch.IsChecked == true);
         MouseSwitch.Click += (_, _) => _m.SetBlockMouse(MouseSwitch.IsChecked == true);
+        SecondsSwitch.Click += (_, _) => _m.SetClockSeconds(SecondsSwitch.IsChecked == true);
+        CityBox.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) _m.SetWeatherCity(CityBox.Text); };
+        CityBox.LostKeyboardFocus += (_, _) => _m.SetWeatherCity(CityBox.Text);
         StartupSwitch.Click += (_, _) =>
         {
             try { Autostart.Set(StartupSwitch.IsChecked == true); }
@@ -83,6 +86,14 @@ public partial class SettingsWindow : Window
         EnabledLabel.Text = c.Enabled ? "Actif" : "En pause";
         CoverSwitch.IsChecked = c.CoverTaskbar;
         MouseSwitch.IsChecked = c.BlockMouse;
+        var ws = c.WidgetSettings;
+        SecondsSwitch.IsChecked = ws.ClockSeconds;
+        if (!CityBox.IsKeyboardFocusWithin) CityBox.Text = ws.WeatherCity;
+        WeatherStatus.Text = ws.WeatherCity.Length == 0
+            ? "Tape une ville puis Entrée. Seul son nom, puis ses coordonnées, sont envoyés à Open-Meteo (gratuit, sans compte)."
+            : ws.WeatherLatitude is double lat && ws.WeatherLongitude is double lon
+                ? $"{ws.WeatherPlace ?? ws.WeatherCity} · {lat.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)}, {lon.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)}"
+                : "Recherche de la ville au prochain affichage du widget Météo…";
         try { StartupSwitch.IsChecked = Autostart.IsEnabled; } catch { StartupSwitch.IsEnabled = false; }
         foreach (var ed in _editors) ed.Refresh();
         UiHelpers.BuildMonitorPills(MonitorPanel, this, _m, "settings-monitor");

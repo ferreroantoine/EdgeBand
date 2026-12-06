@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -38,8 +40,26 @@ public sealed class BandConfig
     /// <summary>Épaisseur en pixels physiques : largeur (gauche / droite) ou hauteur (haut / bas).</summary>
     public int Size { get; set; }
 
-    /// <summary>Affiche le tableau de bord CPU / GPU / RAM dans cette bande.</summary>
-    public bool Dashboard { get; set; }
+    /// <summary>Widgets affichés dans la bande, dans l'ordre (identifiants de <see cref="WidgetCatalog"/>). Vide = noir uni.</summary>
+    public List<string> Widgets { get; set; } = new();
+
+    /// <summary>Ancienne clé (v2.0) : true = CPU / GPU / RAM. Lue pour migrer, jamais réécrite.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? Dashboard { get; set; }
+}
+
+/// <summary>Réglages des widgets, communs à toutes les bandes.</summary>
+public sealed class WidgetSettings
+{
+    /// <summary>Horloge : afficher les secondes.</summary>
+    public bool ClockSeconds { get; set; } = true;
+
+    /// <summary>Météo : ville cherchée sur Open-Meteo (vide = widget en attente de réglage).</summary>
+    public string WeatherCity { get; set; } = "";
+
+    /// <summary>Coordonnées de la ville, résolues automatiquement à partir de <see cref="WeatherCity"/>.</summary>
+    public double? WeatherLatitude { get; set; }
+    public double? WeatherLongitude { get; set; }
+    public string? WeatherPlace { get; set; }
 }
 
 public sealed class BandsConfig
@@ -77,6 +97,9 @@ public sealed class Config
 
     /// <summary>La souris ne peut pas entrer dans les bandes (traverse vers l'écran voisin, sinon bloque).</summary>
     public bool BlockMouse { get; set; } = true;
+
+    /// <summary>Réglages des widgets (horloge, météo…).</summary>
+    public WidgetSettings WidgetSettings { get; set; } = new();
 
     /// <summary>Intervalle de rafraîchissement du tableau de bord (ms).</summary>
     public int RefreshMs { get; set; } = 1000;
@@ -142,10 +165,20 @@ public sealed class Config
         Bands ??= new BandsConfig();
         if (Width is int w) { Bands.Left.Size = w; Bands.Left.Enabled = true; Width = null; migrated = true; }
         if (ShowDashboard is bool d) { Bands.Left.Dashboard = d; ShowDashboard = null; migrated = true; }
+        WidgetSettings ??= new WidgetSettings();
+        WidgetSettings.WeatherCity ??= "";
 
         foreach (var e in EdgeExt.All)
         {
             var b = Bands[e];
+            b.Widgets ??= new List<string>();
+            if (b.Dashboard is bool dash)
+            {
+                if (dash && b.Widgets.Count == 0) b.Widgets.AddRange(WidgetCatalog.LegacyDashboard);
+                b.Dashboard = null;
+                migrated = true;
+            }
+            b.Widgets = b.Widgets.Where(WidgetCatalog.Exists).Distinct().ToList();
             b.Size = Math.Clamp(b.Size <= 0 ? (e.IsVertical() ? 360 : 48) : b.Size, MinSize, 4000);
         }
         if (RefreshMs < 250) RefreshMs = 250;
@@ -161,6 +194,7 @@ public sealed class Config
         Bands = other.Bands;
         CoverTaskbar = other.CoverTaskbar;
         BlockMouse = other.BlockMouse;
+        WidgetSettings = other.WidgetSettings;
         RefreshMs = other.RefreshMs;
     }
 

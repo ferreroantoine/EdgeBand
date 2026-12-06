@@ -32,7 +32,7 @@ public sealed class App : Application
         // Une instance précédente tuée a pu laisser des réservations : on les retire.
         Cleanup.RemoveStale();
         Autostart.RefreshPathIfEnabled();
-        SensorHub.IntervalMs = _cfg.RefreshMs;
+        Hubs.IntervalMs = _cfg.RefreshMs;
 
         // Filets de sécurité : la zone de travail doit être restaurée quoi qu'il arrive.
         AppDomain.CurrentDomain.UnhandledException += (_, ex) =>

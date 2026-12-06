@@ -58,7 +58,8 @@ public sealed class BandPlan
     /// <summary>Épaisseur retirée à la zone de travail (en plus de la barre des tâches si elle est recouverte).</summary>
     public int Reserve { get; init; }
     public bool CoversTaskbar { get; init; }
-    public bool Dashboard { get; init; }
+    /// <summary>Widgets affichés, dans l'ordre (vide = noir uni).</summary>
+    public IReadOnlyList<string> Widgets { get; init; } = Array.Empty<string>();
 }
 
 /// <summary>
@@ -102,7 +103,7 @@ public static class Layout
                 Window = win,
                 Reserve = reserve,
                 CoversTaskbar = cfg.CoverTaskbar && taskbars.Any(tb => Intersects(tb.Rect, win)),
-                Dashboard = cfg.Bands[e].Dashboard,
+                Widgets = cfg.Bands[e].Widgets.ToArray(),
             });
         }
 

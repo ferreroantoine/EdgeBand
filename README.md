@@ -25,9 +25,18 @@ cadre, etc.
 - **Souris bloquée** (option, activée par défaut) : le curseur ne peut pas entrer dans une
   bande. S'il y a un écran de l'autre côté de la bande, il la **traverse** (il saute d'un côté
   à l'autre, comme si les écrans se touchaient). Sinon il **bloque** au bord.
-- **Contenu de chaque bande** : noir uni, ou **tableau de bord** CPU / GPU / RAM / températures.
-  Il est détaillé dans une bande verticale, et tient sur une ligne compacte dans une bande
-  horizontale.
+- **Widgets dans chaque bande** : noir uni, ou une liste de widgets que tu choisis et ordonnes
+  (Paramètres > bande > Widgets). Chaque widget est détaillé dans une bande verticale et tient
+  sur une ligne compacte dans une bande horizontale :
+  - **Horloge** : heure (secondes en option) et date.
+  - **Processeur**, **Carte graphique**, **Mémoire** : charge avec graphe, températures, fréquences,
+    VRAM, puissance, ventilateur.
+  - **Réseau** : débit montant / descendant avec graphe, connexion, adresse IP locale.
+  - **Disques** : débit lecture / écriture, espace libre par lecteur (orange au-delà de 85 %).
+  - **Lecture en cours** : pochette, titre, artiste, application et progression (Spotify,
+    navigateurs, lecteurs vidéo… via les contrôles média de Windows).
+  - **Météo** : température, ressenti, min / max, vent, humidité et 5 prochaines heures
+    ([Open-Meteo](https://open-meteo.com), gratuit, sans compte).
 - **Vraie application** : une fenêtre Paramètres avec aperçu de l'écran, un panneau rapide
   façon Twinkle Tray dans la zone de notification, le démarrage avec Windows, un installeur et
   une désinstallation propre.
@@ -75,16 +84,23 @@ côté de l'exe : il sera prioritaire. Une configuration v1 est migrée automati
   "Enabled": true,            // interrupteur général
   "Monitor": "auto",          // "auto" | 1, 2… (n de \\.\DISPLAYn) | "\\\\.\\DISPLAY1" | nom, ex. "H32S17"
   "Bands": {
-    "Left":   { "Enabled": true,  "Size": 360, "Dashboard": false },
-    "Top":    { "Enabled": false, "Size": 48,  "Dashboard": false },
-    "Right":  { "Enabled": false, "Size": 360, "Dashboard": false },
-    "Bottom": { "Enabled": false, "Size": 48,  "Dashboard": false }
+    "Left":   { "Enabled": true,  "Size": 360, "Widgets": ["clock", "cpu", "gpu", "ram"] },
+    "Top":    { "Enabled": false, "Size": 48,  "Widgets": [] },        // [] = noir uni
+    "Right":  { "Enabled": false, "Size": 360, "Widgets": [] },
+    "Bottom": { "Enabled": false, "Size": 48,  "Widgets": ["media", "weather"] }
+  },
+  "WidgetSettings": {
+    "ClockSeconds": true,     // horloge : secondes
+    "WeatherCity": "Lyon"     // météo : ville (coordonnées ajoutées automatiquement)
   },
   "CoverTaskbar": false,      // les bandes passent par-dessus la barre des tâches
   "BlockMouse": true,         // souris interdite dans les bandes
   "RefreshMs": 1000           // rafraîchissement du tableau de bord
 }
 ```
+
+Widgets disponibles : `clock`, `cpu`, `gpu`, `ram`, `network`, `disks`, `media`, `weather`.
+Une configuration 2.0 (`"Dashboard": true`) devient `["cpu", "gpu", "ram"]`.
 
 `"auto"` choisit l'écran 2560×1440. S'il y en a plusieurs, il prend le plus grand
 physiquement (taille EDID).
@@ -119,10 +135,15 @@ supplément.
 - **Plein écran** : quand une app passe en plein écran (jeux, vidéos), les bandes cessent
   d'être au premier plan et la souris est libérée.
 
-## Tableau de bord
+## Widgets
 
-Il utilise LibreHardwareMonitorLib. Les capteurs ne sont ouverts que si au moins une bande
-affiche le tableau de bord.
+Chaque source de données (capteurs, réseau, disques, média, météo) n'est lue que si au moins un
+widget affiché l'utilise, et elle est partagée entre les bandes. Processeur / carte graphique /
+mémoire utilisent LibreHardwareMonitorLib.
+
+- **Météo** : seul le nom de la ville (une fois), puis ses coordonnées (toutes les 15 min), sont
+  envoyés à Open-Meteo. Hors ligne, la dernière prévision reste affichée.
+- **Lecture en cours** : en lecture seule pour l'instant (la souris n'entre pas dans les bandes).
 
 - **Sans droits admin** : charge et fréquence CPU, tout le GPU (charge, températures cœur et
   point chaud, VRAM, fréquence, puissance, ventilateur) et la RAM.
@@ -149,19 +170,19 @@ Il faut le SDK .NET 8, plus [Inno Setup 6](https://jrsoftware.org/isinfo.php) po
 
 ```powershell
 dotnet publish EdgeBand -c Release -o publish
-& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" /DAppVersion=2.0.0 installer\EdgeBand.iss
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" /DAppVersion=2.1.0 installer\EdgeBand.iss
 ```
 
 Résultats :
-- `publish\EdgeBand.exe` : single-file, self-contained, win-x64, environ 145 Mo. Il n'est pas
+- `publish\EdgeBand.exe` : single-file, self-contained, win-x64, environ 170 Mo. Il n'est pas
   compressé exprès, pour consommer deux fois moins de RAM.
-- `dist\EdgeBand-Setup-2.0.0.exe` : environ 46 Mo.
+- `dist\EdgeBand-Setup-2.1.0.exe` : environ 46 Mo.
 
 **Releases automatiques** : GitHub Actions ([`.github/workflows/build.yml`](.github/workflows/build.yml))
 compile l'exe et l'installeur à chaque push. Pousser un tag `vX.Y.Z` publie la release :
 
 ```powershell
-git tag v2.0.1; git push origin v2.0.1
+git tag v2.1.1; git push origin v2.1.1
 ```
 
 > N'exécute pas l'exe de `bin\…` si le projet est dans un dossier très profond. Au-delà de
@@ -179,7 +200,10 @@ git tag v2.0.1; git push origin v2.0.1
 | `Cleanup.cs` | chien de garde et nettoyage des bandes orphelines |
 | `SettingsWindow.xaml`, `FlyoutWindow.xaml`, `UiParts.cs`, `Styles.xaml`, `Theme.cs` | interface Windows 11 (Mica, acrylique, clair / sombre) |
 | `TrayIcon.cs` | icône de notification (glyphe adaptatif) et menu |
-| `Dashboard.cs`, `SensorHub.cs`, `Sensors.cs` | tableau de bord vertical / horizontal et capteurs partagés |
+| `Widgets/Widget.cs` | base des widgets, catalogue, `WidgetHost` (contenu d'une bande) |
+| `Widgets/*Widget.cs`, `Widgets/Parts.cs` | les widgets et leurs éléments communs (lignes, barres, graphes) |
+| `SensorHub.cs`, `Sensors.cs` | sources de données partagées (`DataHub`) et capteurs matériels |
+| `UiWidgets.cs` | éditeur de la liste de widgets dans les Paramètres |
 | `Config.cs`, `Autostart.cs`, `Program.cs`, `App.cs` | configuration, démarrage auto, ligne de commande |
 | `installer/EdgeBand.iss` | installeur Inno Setup (par utilisateur, sans admin) |
 
